@@ -1,0 +1,94 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FreeGameSpriteEditor.MainPage"
+             Title="Sprite Animator"
+             BackgroundColor="{AppThemeBinding Light=White, Dark=#222}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="10" ColumnSpacing="10">
+
+        <!-- Верхняя панель инструментов -->
+        <FlexLayout Grid.Row="0" Wrap="Wrap" JustifyContent="Start" AlignItems="Center">
+            <Button Text="➕ Add Sprite" Clicked="OnAddSprite" Margin="2"/>
+            <Button Text="🎨 Toggle BG" Clicked="OnToggleBackground" Margin="2"/>
+            <Button Text="▶ Play" Clicked="OnPlay" Margin="2"/>
+            <Button Text="⏸ Pause" Clicked="OnPause" Margin="2"/>
+            <Button Text="🗑 Delete Sprite" Clicked="OnDeleteSprite" Margin="2"/>
+            <Button Text="💾 Export PNGs" Clicked="OnExport" Margin="2"/>
+            <!-- Кнопка режима поворота -->
+            <Button x:Name="RotateModeBtn" Text="↻ Rotate Off" Clicked="OnToggleRotateMode" Margin="2"
+                    BackgroundColor="LightGray"/>
+        </FlexLayout>
+
+        <!-- Холст для рисования -->
+        <GraphicsView x:Name="CanvasView"
+                      Grid.Row="1"
+                      BackgroundColor="Transparent"
+                      StartInteraction="OnCanvasStartInteraction"
+                      DragInteraction="OnCanvasDragInteraction"
+                      EndInteraction="OnCanvasEndInteraction"/>
+
+        <!-- Нижняя панель: управление кадрами, свойства, слои -->
+        <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="*,*" RowSpacing="4">
+
+            <!-- Слайдер кадров и номер -->
+            <Grid Grid.Row="0" Grid.ColumnSpan="2" ColumnDefinitions="Auto,*,Auto">
+                <Button Text="◀" Clicked="OnPrevFrame" WidthRequest="40" Margin="2"/>
+                <Slider x:Name="FrameSlider" Grid.Column="1"
+                        Minimum="0" Maximum="0" Value="0"
+                        ValueChanged="OnFrameSliderChanged"/>
+                <Button Text="▶" Clicked="OnNextFrame" WidthRequest="40" Grid.Column="2" Margin="2"/>
+            </Grid>
+            <Label Grid.Row="1" Grid.ColumnSpan="2" 
+                   x:Name="FrameLabel" Text="Frame 1/1"
+                   HorizontalOptions="Center" FontSize="14" />
+
+            <!-- Кнопки управления кадрами -->
+            <FlexLayout Grid.Row="2" Grid.ColumnSpan="2" Wrap="Wrap" JustifyContent="Center">
+                <Button Text="➕ Add Frame" Clicked="OnAddFrame" Margin="2"/>
+                <Button Text="🗑 Del Frame" Clicked="OnDelFrame" Margin="2"/>
+                <Label Text="FPS:" VerticalOptions="Center" Margin="2"/>
+                <Entry x:Name="FpsEntry" Text="12" Keyboard="Numeric" WidthRequest="50" Margin="2"/>
+            </FlexLayout>
+
+            <!-- Панель свойств выбранного спрайта -->
+            <FlexLayout Grid.Row="3" Grid.ColumnSpan="2" x:Name="PropertiesPanel"
+                        IsVisible="False" Wrap="Wrap" AlignItems="Center">
+                <Label Text="X:" VerticalOptions="Center" Margin="2"/>
+                <Entry x:Name="PropX" Keyboard="Numeric" WidthRequest="60" Margin="2"/>
+                <Label Text="Y:" VerticalOptions="Center" Margin="2"/>
+                <Entry x:Name="PropY" Keyboard="Numeric" WidthRequest="60" Margin="2"/>
+                <Label Text="Rot:" VerticalOptions="Center" Margin="2"/>
+                <Entry x:Name="PropRot" Keyboard="Numeric" WidthRequest="60" Margin="2"/>
+                <Label Text="Scale:" VerticalOptions="Center" Margin="2"/>
+                <Entry x:Name="PropScale" Keyboard="Numeric" WidthRequest="60" Margin="2"/>
+                <Button Text="Apply" Clicked="OnApplyProperties" Margin="2"/>
+            </FlexLayout>
+
+            <!-- Список слоёв -->
+            <Frame Grid.Row="4" Grid.ColumnSpan="2" Padding="5" Margin="2"
+                   BorderColor="Gray" BackgroundColor="Transparent">
+                <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
+                    <Label Grid.Row="0" Text="Слои:" FontAttributes="Bold"/>
+                    <CollectionView Grid.Row="1" x:Name="LayersList"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnLayerSelected"
+                                    MaximumHeightRequest="120">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,Auto" Padding="2">
+                                    <Label Text="{Binding Name}" VerticalOptions="Center"/>
+                                    <Button Grid.Column="1" Text="✖" 
+                                            BackgroundColor="Transparent"
+                                            Clicked="OnDeleteLayerButton"
+                                            CommandParameter="{Binding .}" 
+                                            WidthRequest="30" HeightRequest="30"/>
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Grid>
+            </Frame>
+        </Grid>
+    </Grid>
+</ContentPage>
